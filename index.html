@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resistor Calculator — Kennenth Toolbox</title>
+  <meta name="description" content="Calculate resistor values from color bands and decode resistor color codes.">
+  <meta name="theme-color" content="#2A1330">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Resistor Calculator — Kennenth Toolbox">
+  <meta property="og:description" content="Decode resistor colors. Calculate resistance. 4, 5 and 6-band resistors, tolerance range and E-series.">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#calculator">Skip to calculator</a>
+
+  <header class="masthead">
+    <div class="wrap">
+      <div class="masthead-top">
+        <span class="tag">ELECTRONICS UTILITY // RC-01</span>
+        <span class="status"><i class="led" aria-hidden="true"></i> SYSTEM ONLINE</span>
+      </div>
+      <h1>RESISTOR CALCULATOR</h1>
+      <p class="subtitle">Decode resistor colors. Calculate resistance.</p>
+    </div>
+  </header>
+
+  <main class="wrap" id="calculator">
+
+    <!-- ===== COLOR BANDS -> RESISTANCE ===== -->
+    <div class="instrument">
+
+      <section class="panel controls" aria-labelledby="h-input">
+        <div class="panel-head">
+          <h2 id="h-input"><span class="idx">01</span> BAND INPUT</h2>
+          <button type="button" class="btn btn-ghost" id="btn-reset">RESET</button>
+        </div>
+
+        <div class="modes" role="group" aria-label="Resistor type">
+          <button type="button" class="mode" data-mode="4" aria-pressed="true">4 BAND</button>
+          <button type="button" class="mode" data-mode="5" aria-pressed="false">5 BAND</button>
+          <button type="button" class="mode" data-mode="6" aria-pressed="false">6 BAND</button>
+        </div>
+
+        <div class="band-controls" id="band-controls"></div>
+        <p class="hint" id="mode-hint"></p>
+      </section>
+
+      <div class="stack">
+        <section class="panel viz" aria-labelledby="h-viz">
+          <div class="panel-head">
+            <h2 id="h-viz"><span class="idx">02</span> VISUALIZER</h2>
+            <span class="meta" id="viz-meta">4-BAND</span>
+          </div>
+
+          <svg id="resistor-svg" viewBox="0 0 560 220" role="img" aria-labelledby="viz-title viz-desc">
+            <title id="viz-title">Resistor illustration</title>
+            <desc id="viz-desc"></desc>
+            <defs>
+              <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#EBD3A8"/>
+                <stop offset="0.5" stop-color="#D4B078"/>
+                <stop offset="1" stop-color="#A9844A"/>
+              </linearGradient>
+              <linearGradient id="wireGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#F1F1F4"/>
+                <stop offset="0.5" stop-color="#B5B6BF"/>
+                <stop offset="1" stop-color="#7E7F89"/>
+              </linearGradient>
+              <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+                <stop offset="0.35" stop-color="#fff" stop-opacity="0"/>
+                <stop offset="0.7" stop-color="#000" stop-opacity="0"/>
+                <stop offset="1" stop-color="#000" stop-opacity="0.35"/>
+              </linearGradient>
+              <clipPath id="bodyClip"><rect x="120" y="66" width="320" height="86" rx="34"/></clipPath>
+            </defs>
+            <ellipse cx="280" cy="174" rx="170" ry="8" fill="#2A1330" opacity="0.45"/>
+            <rect x="12" y="104" width="120" height="10" rx="5" fill="url(#wireGrad)" stroke="#2A1330" stroke-opacity="0.5"/>
+            <rect x="428" y="104" width="120" height="10" rx="5" fill="url(#wireGrad)" stroke="#2A1330" stroke-opacity="0.5"/>
+            <rect x="120" y="66" width="320" height="86" rx="34" fill="url(#bodyGrad)"/>
+            <g id="bands" clip-path="url(#bodyClip)"></g>
+            <rect x="120" y="66" width="320" height="86" rx="34" fill="url(#shade)" pointer-events="none"/>
+            <rect x="120" y="66" width="320" height="86" rx="34" fill="none" stroke="#2A1330" stroke-width="2"/>
+            <g id="band-labels"></g>
+            <text x="280" y="204" text-anchor="middle" class="viz-note">READ LEFT → RIGHT · TOLERANCE BAND SITS APART</text>
+          </svg>
+
+          <ol class="legend" id="legend" aria-label="Selected bands"></ol>
+        </section>
+
+        <section class="panel result" aria-labelledby="h-result">
+          <div class="panel-head">
+            <h2 id="h-result"><span class="idx">03</span> RESULT</h2>
+            <button type="button" class="btn" id="btn-copy">COPY RESULT</button>
+          </div>
+
+          <div id="result" aria-live="polite" aria-atomic="true">
+            <p class="eyebrow">CALCULATED RESISTANCE</p>
+            <p class="big"><span id="r-num">1</span> <span id="r-unit">kΩ</span></p>
+            <p class="tol" id="r-tol">±5%</p>
+
+            <dl class="specs">
+              <div><dt>Range</dt><dd id="r-range">950 Ω – 1.05 kΩ</dd></div>
+              <div><dt>Minimum</dt><dd id="r-min">950 Ω</dd></div>
+              <div><dt>Maximum</dt><dd id="r-max">1.05 kΩ</dd></div>
+              <div><dt>Resistance</dt><dd id="r-raw">1000 Ω</dd></div>
+              <div id="r-tc-row" hidden><dt>Temp. coefficient</dt><dd id="r-tc">100 ppm/°C</dd></div>
+              <div><dt>Bands</dt><dd id="r-bands">Brown - Black - Red - Gold</dd></div>
+            </dl>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===== RESISTANCE -> COLOR BANDS ===== -->
+    <section class="panel reverse" aria-labelledby="h-reverse">
+      <div class="panel-head">
+        <h2 id="h-reverse"><span class="idx">04</span> RESISTANCE → COLOR CODE</h2>
+        <span class="meta">REVERSE</span>
+      </div>
+
+      <form id="rv-form" novalidate>
+        <div class="rv-grid">
+          <div class="field">
+            <label class="field-label" for="rv-amount"><b>RESISTANCE</b></label>
+            <input class="input" id="rv-amount" type="text" inputmode="decimal" autocomplete="off" maxlength="40" value="1" placeholder="e.g. 4.7">
+          </div>
+          <div class="field">
+            <label class="field-label" for="rv-unit"><b>UNIT</b></label>
+            <select class="input" id="rv-unit">
+              <option value="Ω">Ω</option>
+              <option value="kΩ" selected>kΩ</option>
+              <option value="MΩ">MΩ</option>
+              <option value="GΩ">GΩ</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="rv-type"><b>RESISTOR TYPE</b></label>
+            <select class="input" id="rv-type">
+              <option value="4">4 Band</option>
+              <option value="5">5 Band</option>
+              <option value="6">6 Band</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="rv-tol"><b>TOLERANCE</b></label>
+            <select class="input" id="rv-tol"></select>
+          </div>
+          <div class="field" id="rv-tc-field" hidden>
+            <label class="field-label" for="rv-tc"><b>TEMP. COEFFICIENT</b></label>
+            <select class="input" id="rv-tc"></select>
+          </div>
+        </div>
+
+        <div class="rv-row">
+          <div class="series" role="group" aria-label="Standard series">
+            <span class="field-label"><b>STANDARD SERIES</b></span>
+            <div class="seg">
+              <button type="button" class="seg-btn" data-series="any" aria-pressed="true">ANY</button>
+              <button type="button" class="seg-btn" data-series="E12" aria-pressed="false">E12</button>
+              <button type="button" class="seg-btn" data-series="E24" aria-pressed="false">E24</button>
+              <button type="button" class="seg-btn" data-series="E96" aria-pressed="false">E96</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">CONVERT</button>
+        </div>
+      </form>
+
+      <div class="rv-out" id="rv-out" aria-live="polite"></div>
+    </section>
+
+    <!-- ===== REFERENCE ===== -->
+    <section class="panel ref" aria-labelledby="h-ref">
+      <div class="panel-head">
+        <h2 id="h-ref"><span class="idx">05</span> RESISTOR COLOR CODE REFERENCE</h2>
+        <span class="meta">EN/IEC 60062</span>
+      </div>
+      <table class="reftable">
+        <thead>
+          <tr><th scope="col">Color</th><th scope="col">Digit</th><th scope="col">Multiplier</th><th scope="col">Tolerance</th><th scope="col">Temp Coefficient</th></tr>
+        </thead>
+        <tbody id="ref-body"></tbody>
+      </table>
+      <p class="hint">Temperature coefficients for black, green and gray are the extended EN 60062 values; many older charts only list brown through violet.</p>
+    </section>
+
+    <!-- ===== EDUCATION ===== -->
+    <div class="duo">
+      <details class="panel learn">
+        <summary><span class="idx">06</span> HOW TO READ A RESISTOR</summary>
+        <div class="learn-body">
+          <p>Hold the resistor so the tolerance band (gold or silver, set slightly apart) is on the right, then read left to right.</p>
+          <dl class="bandlist">
+            <dt>4-band</dt><dd>Digit · Digit · Multiplier · Tolerance</dd>
+            <dt>5-band</dt><dd>Digit · Digit · Digit · Multiplier · Tolerance</dd>
+            <dt>6-band</dt><dd>Digit · Digit · Digit · Multiplier · Tolerance · Temp. Coefficient</dd>
+          </dl>
+          <p>Example: Brown, Black, Red, Gold = 1 0 × 100 = 1,000 Ω = 1 kΩ ±5%.</p>
+        </div>
+      </details>
+
+      <section class="panel related" aria-labelledby="h-related">
+        <h2 id="h-related"><span class="idx">07</span> RELATED</h2>
+        <p class="formula">V = I × R</p>
+        <dl class="bandlist">
+          <dt>V</dt><dd>Voltage, in volts (V)</dd>
+          <dt>I</dt><dd>Current, in amperes (A)</dd>
+          <dt>R</dt><dd>Resistance, in ohms (Ω)</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span>RC-01 · RESISTOR CALCULATOR</span>
+      <span>Part of Kennenth Toolbox · runs fully in your browser</span>
+    </div>
+  </footer>
+
+  <script src="js/resistor-data.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
